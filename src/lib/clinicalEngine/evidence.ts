@@ -15,7 +15,7 @@ const SSC26 = {
   document: "Surviving Sepsis Campaign — sepse e choque séptico em adultos",
   version: "SSC 2026",
   year: 2026,
-  url: "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-guidelines",
+  url: "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
 } as const;
 
 const PADIS18 = {
