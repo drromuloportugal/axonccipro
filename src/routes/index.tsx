@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Patient, Severity } from "@/data/patients";
@@ -599,6 +599,15 @@ function Passometro() {
                   <Brain className="h-3.5 w-3.5" />
                   Análise profunda
                 </button>
+
+                <Link
+                  to="/daath"
+                  onClick={() => setToolsOpen(false)}
+                  className="inline-flex w-full items-center gap-2 rounded-md border border-primary/40 bg-primary/10 px-3 py-2 text-[12px] font-semibold text-primary transition-colors hover:bg-primary/20"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  Daath · Treinamento
+                </Link>
 
                 {/* Call Axon — pacote clínico para IA */}
                 <button
