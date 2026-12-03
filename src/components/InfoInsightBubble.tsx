@@ -160,6 +160,21 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
   const focusedPatient = patients.find((p) => p.id === currentPatientId);
 
 
+  useEffect(() => {
+    if (!open) return;
+    const fitPanel = () => {
+      const width = expanded ? Math.min(720, window.innerWidth - 32) : Math.min(330, window.innerWidth * 0.92);
+      const height = Math.min(window.innerHeight * 0.65, window.innerHeight - 140) + 76;
+      setPos(({ x, y }) => ({
+        x: clamp(x, 8, Math.max(8, window.innerWidth - width - 8)),
+        y: clamp(y, 8, Math.max(8, window.innerHeight - height - 8)),
+      }));
+    };
+    fitPanel();
+    window.addEventListener("resize", fitPanel);
+    return () => window.removeEventListener("resize", fitPanel);
+  }, [open, expanded]);
+
   const toggleExpanded = () => {
     setExpanded((wasExpanded) => {
       const next = !wasExpanded;
