@@ -1,22 +1,41 @@
 import { describe, expect, it } from "vitest";
 import type { Patient } from "@/data/patients";
-import { readRecordSection } from "./record";
+import { readRecordSection, type LocalRecord } from "./record";
 
-const fixture = {
-  name: "Paciente fictício",
+const fixture: LocalRecord & Pick<Patient, "legalRepresentative"> = {
   clinicalHistory: "História fictícia",
-  diagnoses: [{ label: "Diagnóstico fictício", date: "2026-01-01" }],
+  diagnoses: [{ label: "Diagnóstico fictício", date: "2026-01-01", kind: "neutral" }],
   allergies: [],
-  medications: [{ name: "Exemplo", dose: "Dose fictícia", active: false }],
-  exams: [
-    { label: "Sem data" },
-    { label: "Mais novo", takenAt: "2026-01-10", value: "0", unit: "unidade" },
+  medications: [
+    {
+      name: "Exemplo",
+      dose: "Dose fictícia",
+      route: "",
+      freq: "",
+      start: "",
+      kind: "neutral",
+      active: false,
+    },
   ],
-  imaging: [{ modality: "TC", region: "Teste", performedAt: "2026-01-08", summary: "Exemplo" }],
-  conducts: [{ team: "Médica", subItems: [{ text: "Visível" }, { text: "Oculto", hidden: true }] }],
+  exams: [
+    { label: "Sem data", value: "", trend: "flat" },
+    { label: "Mais novo", takenAt: "2026-01-10", value: "0", unit: "unidade", trend: "flat" },
+  ],
+  imaging: [
+    {
+      id: "exame-ficticio",
+      modality: "TC",
+      region: "Teste",
+      performedAt: "2026-01-08",
+      summary: "Exemplo",
+    },
+  ],
+  conducts: [
+    { team: "Médica", text: "", subItems: [{ text: "Visível" }, { text: "Oculto", hidden: true }] },
+  ],
   goals: [{ text: "Simulada", met: false }],
   legalRepresentative: { phone: "não deve aparecer" },
-} as Patient;
+};
 
 describe("Daath: consulta local somente leitura", () => {
   it("preserva resultado zero e organiza exames datados antes dos sem data", () => {

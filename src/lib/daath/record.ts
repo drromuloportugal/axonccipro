@@ -2,6 +2,24 @@ import type { Patient } from "@/data/patients";
 
 export type RecordSection = "summary" | "medications" | "exams" | "plan";
 export type RecordItem = { title: string; details: string[] };
+export type LocalRecord = Pick<
+  Patient,
+  | "clinicalHistory"
+  | "diagnoses"
+  | "allergies"
+  | "medications"
+  | "exams"
+  | "imaging"
+  | "conducts"
+  | "goals"
+>;
+
+const categories = {
+  previous: "Pregresso",
+  current: "Atual",
+  inactive: "Inativo",
+  complication: "Complicação",
+} as const;
 
 export const recordSections: { id: RecordSection; label: string }[] = [
   { id: "summary", label: "Resumo" },
@@ -30,14 +48,14 @@ const sortByDate = <T>(items: readonly T[], date: (item: T) => string | undefine
   });
 
 /** Read-only view of an already selected chart. No network, mutation or storage. */
-export function readRecordSection(patient: Patient, section: RecordSection): RecordItem[] {
+export function readRecordSection(patient: LocalRecord, section: RecordSection): RecordItem[] {
   if (section === "summary") {
     const history = patient.clinicalHistory?.trim();
     const diagnoses = sortByDate(patient.diagnoses ?? [], (item) => item.date)
       .filter((item) => item.label?.trim())
       .map((item) => ({
         title: item.label,
-        details: clean([item.category, item.date, item.detail]),
+        details: clean([item.category && categories[item.category], item.date, item.detail]),
       }));
     return history
       ? [{ title: "História clínica registrada", details: [history] }, ...diagnoses]
