@@ -8,7 +8,7 @@ import { caseIds, cases, topicIds, topics, type CaseId, type TopicId } from "@/l
 
 export const Route = createFileRoute("/daath")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Daath | AXON" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Axon | AXON" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async () => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/auth" });
@@ -54,7 +54,7 @@ function DaathTraining() {
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
           <Sparkles className="size-4" aria-hidden="true" /> Treinamento AXON
         </p>
-        <h1 className="mt-2 text-3xl font-bold">Daath</h1>
+        <h1 className="mt-2 text-3xl font-bold">Axon</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Pratique passagem de plantão, revisão de pendências e comunicação em UTI.
         </p>
@@ -91,7 +91,7 @@ function DaathTraining() {
       >
         <div className="flex items-center justify-between gap-2">
           <h2 id="daath-chat" className="font-semibold">
-            Conversa com a Daath
+            Conversa com o Axon
           </h2>
           <button
             type="button"
@@ -103,7 +103,7 @@ function DaathTraining() {
           </button>
         </div>
         <p className="rounded-xl bg-muted p-3 text-sm">{active.scenario}</p>
-        <div className="space-y-3" role="log" aria-label="Mensagens da Daath">
+        <div className="space-y-3" role="log" aria-label="Mensagens do Axon">
           {turns.map(({ topic, reply }) => (
             <div key={topic} className="space-y-2 text-sm">
               <p className="ml-auto w-fit max-w-[95%] rounded-xl bg-primary/10 px-3 py-2">
@@ -113,7 +113,7 @@ function DaathTraining() {
                 {reply ? (
                   <>
                     <p className="mb-1 text-xs font-semibold text-muted-foreground">
-                      Daath ·{" "}
+                      Axon ·{" "}
                       {reply.source === "openai" ? "Resposta gerada por IA" : "Exemplo guiado"}
                     </p>
                     <p className="whitespace-pre-line break-words">{reply.text}</p>

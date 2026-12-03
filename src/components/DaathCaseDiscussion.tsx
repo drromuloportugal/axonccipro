@@ -39,7 +39,7 @@ export function DaathCaseDiscussion({ patient }: { patient: Patient }) {
           <MessageCircle className="size-4 text-primary" aria-hidden="true" /> Discussão de caso
         </h3>
         <p className="text-xs text-muted-foreground">
-          Use apenas para simulações. A Daath usa o motor clínico e a biblioteca do AXON neste
+          Use apenas para simulações. O Axon usa o motor clínico e a biblioteca do AXON neste
           navegador; não envia nem grava os dados.
         </p>
         <Button type="button" size="sm" onClick={() => setEnabled(true)}>
@@ -54,7 +54,7 @@ export function DaathCaseDiscussion({ patient }: { patient: Patient }) {
       className="min-w-0 space-y-3 rounded-xl border border-primary/30 p-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Discussão simulada com a Daath</h3>
+        <h3 className="text-sm font-semibold">Discussão simulada com o Axon</h3>
         <Button
           type="button"
           size="sm"
