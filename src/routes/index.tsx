@@ -9,7 +9,7 @@ import { ExamsMatrix } from "@/components/ExamsMatrix";
 import { DilutionCenter } from "@/components/DilutionCenter";
 import { ManagementDashboard } from "@/components/ManagementDashboard";
 import { DeepAnalysisPanel } from "@/components/DeepAnalysisPanel";
-import { InfoInsightBubble } from "@/components/InfoInsightBubble";
+import { DaathFloating } from "@/components/DaathFloating";
 import {
   Search,
   Plus,
@@ -1088,13 +1088,7 @@ function Passometro() {
         }
       />
 
-      <InfoInsightBubble
-        patients={patients}
-        currentPatientId={filtered[current]?.id}
-        onPatientChange={(p) =>
-          updatePatients((prev) => prev.map((x) => (x.id === p.id ? p : x)))
-        }
-      />
+      <DaathFloating key={filtered[current]?.id ?? "no-patient"} patient={filtered[current]} />
 
       {callAxonOpen && <CallAxonPanel patients={patients} onClose={() => setCallAxonOpen(false)} />}
     </div>

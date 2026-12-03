@@ -1,6 +1,8 @@
 # Daath no AXON
 
-Abra **Ferramentas → Daath · Treinamento** com uma conta AXON. O modo guiado não exige conta OpenAI. A tela usa apenas cenários fictícios do catálogo. Não há campo livre, anexos, acesso ao passômetro, persistência de conversa ou integração com a memória do dot do ChatGPT.
+O botão flutuante **Daath** substitui o assistente flutuante anterior no Passômetro. O painel consulta apenas o paciente já em foco na sessão AXON. Exibe história clínica e diagnósticos, medicações e alergias, exames e condutas/metas. É uma projeção local dos dados já carregados, sem nova busca, persistência, edição ou chamada de inteligência artificial. Não há compartilhamento externo de prontuário, cópia automática ou upload.
+
+Abra **Treinamento com casos fictícios** no painel flutuante ou **Ferramentas → Daath · Treinamento** para acessar a página de treinamento. O modo guiado não exige conta OpenAI. A página de treinamento usa apenas cenários fictícios do catálogo. Não há campo livre, anexos, persistência de conversa ou integração com a memória do dot do ChatGPT.
 
 ## Piloto opcional com a API OpenAI
 
