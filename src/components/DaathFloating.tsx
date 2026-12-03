@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { BookOpen, LockKeyhole, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DaathCaseDiscussion } from "@/components/DaathCaseDiscussion";
 import {
   Dialog,
   DialogContent,
@@ -97,6 +98,7 @@ export function DaathFloating({ patient }: { patient?: Patient }) {
             Nenhum paciente em foco. Selecione um no Passômetro para consultar.
           </p>
         )}
+        {patient && open && <DaathCaseDiscussion patient={patient} />}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <LockKeyhole className="size-3.5" aria-hidden="true" /> Sem alterações no prontuário
