@@ -31,10 +31,11 @@ import {
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
+import { DaathCaseDiscussion } from "@/components/DaathCaseDiscussion";
+import { discussCase } from "@/lib/daath/discussion";
 import type { Conduct, ConductSystem, Patient } from "@/data/patients";
 import { buildPassometroContext } from "@/lib/deepAnalysis";
 import {
-  askAboutCase,
   reviewFasthugMaidens,
   suggestInsightAngles,
   suggestRenalAntimicrobialAdjustment,
@@ -93,7 +94,6 @@ const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(ma
 
 export function InfoInsightBubble({ patients, currentPatientId, onPatientChange }: Props) {
   const runAngles = useServerFn(suggestInsightAngles);
-  const runAsk = useServerFn(askAboutCase);
   const runFasthug = useServerFn(reviewFasthugMaidens);
   const runRenal = useServerFn(suggestRenalAntimicrobialAdjustment);
 
@@ -107,7 +107,7 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [chat, setChat] = useState<Msg[]>([]);
-  const [asking, setAsking] = useState(false);
+  const asking = false;
   const [writing, setWriting] = useState(false);
   const [question, setQuestion] = useState("");
   const [fhItems, setFhItems] = useState<FhItem[]>([]);
@@ -155,7 +155,25 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
   }, []);
 
   const patient =
-    patients.find((p) => p.id === patientId) ?? patients.find((p) => p.id === currentPatientId);
+    patients.find((p) => p.id === currentPatientId) ?? patients.find((p) => p.id === patientId);
+  // The integrated research/chat always follows the patient's visible deck card.
+  const focusedPatient = patients.find((p) => p.id === currentPatientId);
+
+
+  useEffect(() => {
+    if (!open) return;
+    const fitPanel = () => {
+      const width = expanded ? Math.min(720, window.innerWidth - 32) : Math.min(330, window.innerWidth * 0.92);
+      const height = Math.min(window.innerHeight * 0.65, window.innerHeight - 140) + 76;
+      setPos(({ x, y }) => ({
+        x: clamp(x, 8, Math.max(8, window.innerWidth - width - 8)),
+        y: clamp(y, 8, Math.max(8, window.innerHeight - height - 8)),
+      }));
+    };
+    fitPanel();
+    window.addEventListener("resize", fitPanel);
+    return () => window.removeEventListener("resize", fitPanel);
+  }, [open, expanded]);
 
   const toggleExpanded = () => {
     setExpanded((wasExpanded) => {
@@ -310,29 +328,25 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
     setRenalChecked({});
   };
 
-  const ask = async (q: string) => {
-    const p = patient;
-    if (!q.trim() || !p || asking) return;
-    const withUser: Msg[] = [...chat, { role: "user", content: q.trim() }];
-    setChat(withUser);
-    setAsking(true);
+  useEffect(() => {
+    setChat([]);
+    setQuestion("");
+  }, [currentPatientId]);
+
+  const ask = (q: string) => {
+    if (!q.trim() || !focusedPatient) return;
     setError(null);
     try {
-      const res = await runAsk({
-        data: {
-          context: buildPassometroContext(p),
-          question: `Informação apontada no passômetro: "${info.slice(0, 700)}"\n\n${q.trim()}`,
-          history: chat.slice(-8),
-        },
-      });
-      setChat([...withUser, { role: "assistant", content: res.answer }]);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Falha ao consultar a evidência.");
-    } finally {
-      setAsking(false);
+      const { result } = discussCase(focusedPatient, q.trim().slice(0, 500));
+      const content = [
+        "### " + result.title,
+        ...result.sections.flatMap((section) => ["**" + section.title + "**", ...section.items.map((item) => "- " + item)]),
+      ].join("\n\n");
+      setChat((previous) => [...previous.slice(-10), { role: "user", content: q }, { role: "assistant", content }]);
+    } catch {
+      setError("Não consegui analisar os dados deste paciente.");
     }
   };
-
   const startFasthug = async () => {
     const p = patient;
     if (!p || fhLoading) return;
@@ -420,11 +434,11 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
       }}
     >
       <div
-          className={`relative touch-none cursor-grab text-neto-foreground transition-[width,padding,border-radius] duration-300 active:cursor-grabbing ${open ? `neto-panel ${expanded ? "w-[min(720px,calc(100vw-2rem))]" : "w-[330px] max-w-[92vw]"} rounded-[24px] p-3` : atHome ? "h-11 w-11 cursor-grab rounded-full" : "neto-glass h-14 w-14 cursor-grab rounded-full"}`}
+          className={`relative ${open ? "touch-pan-y" : "touch-none"} cursor-grab text-neto-foreground transition-[width,padding,border-radius] duration-300 active:cursor-grabbing ${open ? `neto-panel ${expanded ? "w-[min(720px,calc(100vw-2rem))]" : "w-[330px] max-w-[92vw]"} rounded-[24px] p-3` : atHome ? "h-11 w-11 cursor-grab rounded-full" : "neto-glass h-14 w-14 cursor-grab rounded-full"}`}
       >
         <img
           src={netoAvatar}
-          alt="Assistente"
+          alt="Axon"
           width={512}
           height={512}
           className={`pointer-events-none absolute z-10 object-contain drop-shadow-lg transition-all duration-300 ${open ? "-left-3 -top-5 h-[72px] w-[72px]" : atHome ? "left-1/2 top-1/2 h-[42px] w-[42px] -translate-x-1/2 -translate-y-1/2" : "left-1/2 top-1/2 h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2"}`}
@@ -441,7 +455,7 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
           size="icon"
           className={`absolute cursor-grab text-neto-muted hover:bg-neto-panel active:cursor-grabbing ${open ? "left-[58px] top-1.5 h-6 w-6 opacity-60" : "inset-0 z-20 h-full w-full rounded-full opacity-0"}`}
           title="Arrastar o balão"
-          aria-label="Arrastar o balão"
+          aria-label={open ? "Arrastar o balão" : "Abrir Axon"}
         >
           <GripVertical className={`h-3.5 w-3.5 ${open ? "" : "hidden"}`} />
         </Button>
@@ -487,12 +501,20 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
           <div
             onPointerDown={(e) => e.stopPropagation()}
             onPointerUp={(e) => e.stopPropagation()}
-            className={`mt-2 cursor-default space-y-2.5 ${expanded ? "[zoom:1.12]" : ""}`}
+            className={`mt-2 max-h-[min(65dvh,calc(100dvh-140px))] cursor-default touch-pan-y space-y-2.5 overflow-y-auto overscroll-contain ${expanded ? "[zoom:1.12]" : ""}`}
           >
             {patient && (
               <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-neto-muted">
                 {patient.bed} · {patient.name}
               </p>
+            )}
+            {focusedPatient && (
+              <div className="normal-case rounded-xl bg-background p-2 text-left text-foreground">
+                <p className="mb-2 break-words text-xs font-semibold">
+                  Axon · Leito {focusedPatient.bed || "não informado"} · {focusedPatient.name}
+                </p>
+                <DaathCaseDiscussion key={focusedPatient.id} patient={focusedPatient} compact />
+              </div>
             )}
             {loading && (
               <Shimmer className="text-[11px] text-neto-muted">
@@ -859,7 +881,7 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
               </p>
             )}
 
-            {(writing || chat.length > 0) && (
+            {!focusedPatient && (writing || chat.length > 0) && (
               <PromptInput
                 onSubmit={({ text }) => {
                   const q = text || question;
