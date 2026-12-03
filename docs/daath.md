@@ -19,3 +19,9 @@ Configure no servidor, inicialmente só no ambiente de prévia:
 A função exige o login AXON pelo middleware Supabase existente. Apenas os dois identificadores do catálogo entram na função e apenas os textos de simulação são enviados à API. O token de login e o ID do usuário não são enviados à OpenAI. A chamada usa `store: false`. Isso não significa ausência de todos os registros operacionais do provedor. Para contas sem acesso ao piloto, sem chave ou se a chamada falhar, aparece um exemplo local, identificado como **Exemplo guiado**.
 
 Antes de ampliar o piloto, configure alertas de gasto no projeto de API e aplique limites de requisições no ambiente publicado.
+
+## PubMed e perguntas de estudo
+
+No painel flutuante, **Buscar no PubMed** mostra título, autoria, revista, data, PMID e link. O assunto sugerido usa termos médicos fixos, sem colocar texto do prontuário na consulta. A pesquisa pode ser editada com termos bibliográficos. A consulta usa NCBI E-utilities e, se necessário, o índice MED do Europe PMC; sem retorno, o painel informa que não conseguiu pesquisar. A variável de servidor `NCBI_API_KEY` é opcional.
+
+Perguntas digitadas continuam recebendo primeiro a resposta local. Para uma resposta livre, **Resposta ampliada com IA (caso fictício)** mostra exatamente a pergunta, o tema e os sinais que serão enviados, e exige confirmação por pergunta. Usa o provedor já configurado no AXON; sem credencial válida não há resposta generativa. Não envie informações reais. Os artigos são referências para leitura e não representam validação de uma conduta.
