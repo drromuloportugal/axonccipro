@@ -100,6 +100,7 @@ function AxonCase({ patient }: { patient?: Patient }) {
               {patient.name || "Nome não informado"}
             </p>
           </header>
+          <DaathCaseDiscussion patient={patient} />
           <div className="flex flex-wrap gap-2" aria-label="Seções disponíveis">
             {recordSections.map(({ id, label }) => (
               <Button
