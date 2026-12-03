@@ -7,12 +7,12 @@ import { searchPubMed } from "./pubmed.server";
 
 export const runPubMedSearch = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.strictObject({ query: z.string().refine((q) => !!bibliographicQuery(q)) }))
+  .validator(z.strictObject({ query: z.string().refine((q) => !!bibliographicQuery(q)) }))
   .handler(({ data }) => searchPubMed(data.query));
 
 export const answerStudyQuestion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.strictObject({
       question: z.string().trim().min(3).max(500),
       topic: z.string().refine((q) => !!bibliographicQuery(q)),
