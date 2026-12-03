@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { ExternalLink, MessageCircle, Send } from "lucide-react";
+import { useMemo, useState, type FormEvent } from "react";
+import { ExternalLink, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Patient } from "@/data/patients";
 import type { EngineIntent } from "@/lib/clinicalEngine";
@@ -8,7 +8,13 @@ import { discussCase, discussionActions, type DiscussionReply } from "@/lib/daat
 type Message = { question: string; answer: DiscussionReply };
 
 export function DaathCaseDiscussion({ patient }: { patient: Patient }) {
-  const [enabled, setEnabled] = useState(false);
+  const analysis = useMemo(() => {
+    try {
+      return discussCase(patient, "Analise o caso").result;
+    } catch {
+      return undefined;
+    }
+  }, [patient]);
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [focus, setFocus] = useState<EngineIntent>();
@@ -16,7 +22,7 @@ export function DaathCaseDiscussion({ patient }: { patient: Patient }) {
 
   function ask(raw: string) {
     const text = raw.trim().slice(0, 500);
-    if (!enabled || !text) return;
+    if (!text) return;
     setError(false);
     try {
       const { result, intent } = discussCase(patient, text, focus);
@@ -32,48 +38,57 @@ export function DaathCaseDiscussion({ patient }: { patient: Patient }) {
     ask(question);
   }
 
-  if (!enabled)
-    return (
-      <section className="space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-3">
-        <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <MessageCircle className="size-4 text-primary" aria-hidden="true" /> Discussão de caso
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          Use apenas para simulações. O Axon usa o motor clínico e a biblioteca do AXON neste
-          navegador; não envia nem grava os dados.
-        </p>
-        <Button type="button" size="sm" onClick={() => setEnabled(true)}>
-          Analisar este caso fictício
-        </Button>
-      </section>
-    );
-
   return (
     <section
       aria-label="Discussão simulada"
       className="min-w-0 space-y-3 rounded-xl border border-primary/30 p-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Discussão simulada com o Axon</h3>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            setEnabled(false);
-            setMessages([]);
-            setQuestion("");
-            setFocus(undefined);
-            setError(false);
-          }}
-        >
-          Encerrar
-        </Button>
+        <h3 className="text-sm font-semibold">Análise automática do paciente</h3>
+        {messages.length > 0 && (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setMessages([]);
+              setQuestion("");
+              setFocus(undefined);
+              setError(false);
+            }}
+          >
+            Limpar conversa
+          </Button>
+        )}
       </div>
       <p className="text-xs text-muted-foreground">
         O motor do AXON reconhece perguntas por tema. Os resultados são hipóteses e rascunhos de
         estudo, não ordens clínicas.
       </p>
+      {analysis ? (
+        <article
+          aria-label="Resultado da análise automática"
+          className="space-y-2 rounded-lg bg-muted/50 p-3 text-sm"
+        >
+          {analysis.sections.map(({ title, items }) => (
+            <div key={title}>
+              <p className="font-semibold">{title}</p>
+              <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed">
+                {items.map((item, index) => (
+                  <li key={index} className="whitespace-pre-line break-words">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </article>
+      ) : (
+        <p role="status" className="rounded-lg border p-3 text-sm">
+          Não foi possível gerar uma análise com os dados deste prontuário. O Axon não usou dados de
+          outro leito.
+        </p>
+      )}
       <div className="flex flex-wrap gap-1.5" aria-label="Perguntas rápidas">
         {discussionActions.map((action) => (
           <Button

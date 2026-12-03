@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { BookOpen, LockKeyhole, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,22 +17,21 @@ import { readRecordSection, recordSections, type RecordSection } from "@/lib/daa
 export function DaathFloating({
   patient,
   patients,
+  onSelectPatient,
+  loading,
 }: {
   patient?: Patient;
   patients: readonly Patient[];
+  onSelectPatient: (id: string) => void;
+  loading?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [roundId, setRoundId] = useState<string>();
-  // Do not silently fall back to a different patient once a round case is selected.
-  const focused = roundId ? patients.find((entry) => entry.id === roundId) : patient;
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    panelRef.current?.scrollTo({ top: 0 });
+  }, [patient?.id]);
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (!next) setRoundId(undefined);
-      }}
-    >
+    <Dialog open={open} onOpenChange={setOpen} modal={false}>
       <DialogTrigger asChild>
         <button
           type="button"
@@ -44,18 +43,28 @@ export function DaathFloating({
           <span className="text-[9px] font-semibold uppercase tracking-wide">Axon</span>
         </button>
       </DialogTrigger>
-      <DialogContent className="no-print max-h-[85dvh] w-[calc(100%-1.25rem)] max-w-lg overflow-y-auto rounded-2xl p-4 sm:p-6 print:hidden">
+      <DialogContent
+        ref={panelRef}
+        onInteractOutside={(event) => event.preventDefault()}
+        className="no-print bottom-2 left-auto right-2 top-auto max-h-[68dvh] w-[calc(100%-1rem)] max-w-lg translate-x-0 translate-y-0 overflow-y-auto rounded-2xl p-4 sm:bottom-4 sm:right-4 sm:max-h-[82dvh] sm:p-6 print:hidden"
+      >
         <DialogTitle className="flex items-center gap-2 pr-8">
           <Sparkles className="size-5 shrink-0 text-primary" aria-hidden="true" />
           Axon
         </DialogTitle>
         <DialogDescription>
-          Consulta do prontuário no AXON. Somente leitura, sem enviar dados à IA.
+          A análise acompanha o paciente em foco no Passômetro. Somente leitura.
         </DialogDescription>
         {open && (
           <>
-            <DaathRound patients={patients} selected={focused} onSelect={setRoundId} />
-            <AxonCase key={focused?.id ?? "no-patient"} patient={focused} />
+            {loading ? (
+              <p role="status" className="text-sm text-muted-foreground">
+                Carregando o paciente em foco…
+              </p>
+            ) : (
+              <AxonCase key={patient?.id ?? "no-patient"} patient={patient} />
+            )}
+            <DaathRound patients={patients} selected={patient} onSelect={onSelectPatient} />
           </>
         )}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
@@ -64,10 +73,7 @@ export function DaathFloating({
           </p>
           <Link
             to="/daath"
-            onClick={() => {
-              setOpen(false);
-              setRoundId(undefined);
-            }}
+            onClick={() => setOpen(false)}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
           >
             <BookOpen className="size-4" aria-hidden="true" /> Treinamento com casos fictícios
@@ -135,7 +141,6 @@ function AxonCase({ patient }: { patient?: Patient }) {
           Nenhum paciente em foco. Selecione um no Passômetro para consultar.
         </p>
       )}
-      {patient && <DaathCaseDiscussion patient={patient} />}
     </>
   );
 }

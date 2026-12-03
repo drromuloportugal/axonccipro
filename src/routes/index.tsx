@@ -288,6 +288,7 @@ function Passometro() {
   // Deck horizontal de pacientes — desliza lado a lado
   const deckRef = useRef<HTMLDivElement | null>(null);
   const [current, setCurrent] = useState(0);
+  const [axonPatientRequest, setAxonPatientRequest] = useState<string>();
 
   const goTo = (i: number) => {
     const el = deckRef.current;
@@ -308,6 +309,26 @@ function Passometro() {
     setCurrent(0);
     deckRef.current?.scrollTo({ left: 0 });
   }, [query, filter]);
+
+  const selectPatientFromAxon = (id: string) => {
+    if (!active.some((patient) => patient.id === id)) return;
+    if (!filtered.some((patient) => patient.id === id)) {
+      setQuery("");
+      setFilter("all");
+    }
+    setAxonPatientRequest(id);
+  };
+
+  useEffect(() => {
+    if (!axonPatientRequest) return;
+    const idx = filtered.findIndex((patient) => patient.id === axonPatientRequest);
+    if (idx >= 0) {
+      const deck = deckRef.current;
+      if (deck) deck.scrollTo({ left: idx * deck.clientWidth, behavior: "instant" });
+      setCurrent(idx);
+    }
+    setAxonPatientRequest(undefined);
+  }, [axonPatientRequest, filtered]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1088,7 +1109,12 @@ function Passometro() {
         }
       />
 
-      <DaathFloating patient={filtered[current]} patients={active} />
+      <DaathFloating
+        patient={axonPatientRequest ? undefined : filtered[current]}
+        patients={active}
+        loading={Boolean(axonPatientRequest) || (!patientsLoaded && !patientsLoadError)}
+        onSelectPatient={selectPatientFromAxon}
+      />
 
       {callAxonOpen && <CallAxonPanel patients={patients} onClose={() => setCallAxonOpen(false)} />}
     </div>
