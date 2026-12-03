@@ -1,6 +1,8 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { ExternalLink, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AxonPubMed } from "@/components/AxonPubMed";
+import { AxonStudyAnswer } from "@/components/AxonStudyAnswer";
 import type { Patient } from "@/data/patients";
 import type { EngineIntent } from "@/lib/clinicalEngine";
 import { discussCase, discussionActions, type DiscussionReply } from "@/lib/daath/discussion";
@@ -89,6 +91,7 @@ export function DaathCaseDiscussion({ patient }: { patient: Patient }) {
           outro leito.
         </p>
       )}
+      <AxonPubMed patient={patient} />
       <div className="flex flex-wrap gap-1.5" aria-label="Perguntas rápidas">
         {discussionActions.map((action) => (
           <Button
@@ -104,7 +107,7 @@ export function DaathCaseDiscussion({ patient }: { patient: Patient }) {
       </div>
       <div role="log" aria-label="Conversa simulada" className="space-y-3 overflow-y-auto">
         {messages.map(({ question: asked, answer }, i) => (
-          <div key={i} className="min-w-0 space-y-2 text-sm">
+          <div key={asked + ":" + i} className="min-w-0 space-y-2 text-sm">
             <p className="ml-auto w-fit max-w-full break-words rounded-lg bg-primary/10 px-3 py-2">
               {asked}
             </p>
@@ -144,6 +147,14 @@ export function DaathCaseDiscussion({ patient }: { patient: Patient }) {
                 </div>
               )}
             </article>
+            <AxonStudyAnswer
+              patient={patient}
+              question={asked}
+              signals={
+                analysis?.sections.find(({ title }) => title.startsWith("Síndromes sinalizadas"))
+                  ?.items ?? []
+              }
+            />
           </div>
         ))}
       </div>
