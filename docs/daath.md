@@ -1,10 +1,12 @@
-# Daath no AXON
+# Assistente Axon
 
-O botão flutuante **Daath** substitui o assistente flutuante anterior no Passômetro. O painel consulta apenas o paciente já em foco na sessão AXON. Exibe história clínica e diagnósticos, medicações e alergias, exames e condutas/metas. É uma projeção local dos dados já carregados, sem nova busca, persistência, edição ou chamada de inteligência artificial. Não há compartilhamento externo de prontuário, cópia automática ou upload.
+O botão flutuante **Axon** substitui o assistente flutuante anterior no Passômetro. O painel começa no paciente em foco na sessão AXON e permite alternar entre os pacientes ativos já carregados. Exibe história clínica e diagnósticos, medicações e alergias, exames e condutas/metas. É uma projeção local dos dados já carregados, sem nova busca, persistência, edição ou chamada de inteligência artificial. Não há compartilhamento externo de prontuário, cópia automática ou upload.
 
-Em **Discussão de caso → Analisar este caso fictício**, a Daath interpreta perguntas por tema no navegador com o Motor Clínico do AXON, sinaliza achados e lacunas, consulta a biblioteca local de diretrizes e monta um rascunho de monitorização e reavaliação para as próximas 12 horas. Links das referências são abertos separadamente; a busca local não envia perguntas nem contexto do caso. A conversa temporária é descartada ao fechar ou trocar de paciente. Não é um chat de IA generativa, não grava no prontuário e não executa condutas.
+Em **Round da unidade**, o assistente mostra todos os pacientes ativos já carregados no Passômetro, mesmo com filtros, sem um limite fixo de dez. **Analisar todos** exibe sinais e lacunas por caso. Selecione um leito para abrir o prontuário, conversar ou preparar seu rascunho individual. As marcações de revisão são temporárias e a conversa anterior não aparece ao trocar de paciente.
 
-Abra **Treinamento com casos fictícios** no painel flutuante ou **Ferramentas → Daath · Treinamento** para acessar a página de treinamento. O modo guiado não exige conta OpenAI. A página de treinamento usa apenas cenários fictícios do catálogo. Não há campo livre, anexos, persistência de conversa ou integração com a memória do dot do ChatGPT.
+Em **Discussão de caso → Analisar este caso fictício**, o Axon interpreta perguntas por tema no navegador com o Motor Clínico do AXON, sinaliza achados e lacunas, consulta a biblioteca local de diretrizes e monta um rascunho de monitorização e reavaliação para as próximas 12 horas. Links das referências são abertos separadamente; a busca local não envia perguntas nem contexto do caso. A conversa temporária é descartada ao fechar ou trocar de paciente. Não é um chat de IA generativa, não grava no prontuário e não executa condutas.
+
+Abra **Treinamento com casos fictícios** no painel flutuante ou **Ferramentas → Axon · Treinamento** para acessar a página de treinamento. O modo guiado não exige conta OpenAI. A página de treinamento usa apenas cenários fictícios do catálogo. Não há campo livre, anexos, persistência de conversa ou integração com a memória do dot do ChatGPT.
 
 ## Piloto opcional com a API OpenAI
 
