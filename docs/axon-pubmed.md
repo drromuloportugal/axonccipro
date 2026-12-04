@@ -11,3 +11,7 @@ Perguntas digitadas continuam recebendo primeiro a resposta local. Para uma resp
 ## FASTHUG MAIDENS
 
 O botão no quadro flutuante abre os 14 itens do mnemônico original para UTI adulta, com achados documentados, lacunas e ações a conferir. Cada item de revisão mostra suas referências. Os resultados são locais; não gravam nem executam condutas e não atribuem conformidade apenas por encontrar menção no prontuário. É possível filtrar só prioridades e itens a conferir.
+
+## Voz no balão flutuante
+
+Abra **Conversar por voz** no leito fictício em foco e confirme a simulação. A voz por turnos grava até 30 segundos, usa o serviço de voz Gemini já existente para transcrição e fala, e o motor local para responder, sem chamar o fluxo de registro por voz. A voz contínua usa OpenAI Realtime via WebRTC e exige `AXON_OPENAI_REALTIME_API_KEY` no servidor da Vercel. Opcional: `AXON_REALTIME_USER_IDS` para restringir o piloto e `AXON_OPENAI_REALTIME_MODEL` para selecionar o modelo. Não coloque a chave no cliente ou no GitHub. A sessão contínua envia apenas o áudio e a projeção mostrada no painel, sem nome/identificador e sem ferramentas de escrita. Trocar de leito, fechar ou sair da página encerra o microfone.
