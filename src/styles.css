@@ -789,3 +789,14 @@
 .nursing-timeline-scroll::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(135deg, color-mix(in oklab, var(--neto-shell) 92%, white), color-mix(in oklab, var(--neto-shell-deep) 92%, #0284c7)) padding-box;
 }
+
+/* The existing green shell stays; reading and field surfaces are opaque on iPad/phone. */
+.neto-panel .axon-reading-surface,
+.neto-panel .axon-reading-surface :is(input:not([type="checkbox"]), textarea, pre, code, blockquote, table, th, td) {
+  background: #fff !important;
+  color: #0f172a !important;
+  text-shadow: none;
+}
+.neto-panel .axon-reading-surface {
+  --muted-foreground: oklch(0.39 0.025 255);
+}
