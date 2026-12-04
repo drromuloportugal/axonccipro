@@ -1,8 +1,9 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ExternalLink, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AxonPubMed } from "@/components/AxonPubMed";
 import { AxonStudyAnswer } from "@/components/AxonStudyAnswer";
+import { AxonFastHugReview } from "@/components/AxonFastHugReview";
 import type { Patient } from "@/data/patients";
 import type { EngineIntent } from "@/lib/clinicalEngine";
 import { discussCase, discussionActions, type DiscussionReply } from "@/lib/daath/discussion";
@@ -12,9 +13,11 @@ type Message = { question: string; answer: DiscussionReply };
 export function DaathCaseDiscussion({
   patient,
   compact = false,
+  fastHugRequest = 0,
 }: {
   patient: Patient;
   compact?: boolean;
+  fastHugRequest?: number;
 }) {
   const analysis = useMemo(() => {
     try {
@@ -27,10 +30,28 @@ export function DaathCaseDiscussion({
   const [messages, setMessages] = useState<Message[]>([]);
   const [focus, setFocus] = useState<EngineIntent>();
   const [error, setError] = useState(false);
+  const [showFastHug, setShowFastHug] = useState(false);
+  const reviewRef = useRef<HTMLDivElement>(null);
+  const seenRequest = useRef(fastHugRequest);
+  useEffect(() => {
+    if (fastHugRequest !== seenRequest.current) {
+      seenRequest.current = fastHugRequest;
+      setShowFastHug(true);
+    }
+  }, [fastHugRequest]);
+  useEffect(() => {
+    if (showFastHug) reviewRef.current?.scrollIntoView({ block: "nearest" });
+  }, [showFastHug]);
 
   function ask(raw: string) {
     const text = raw.trim().slice(0, 500);
     if (!text) return;
+    if (/\b(fasthug|maidens)\b/i.test(text)) {
+      setShowFastHug(true);
+      reviewRef.current?.scrollIntoView({ block: "nearest" });
+      setQuestion("");
+      return;
+    }
     setError(false);
     try {
       const { result, intent } = discussCase(patient, text, focus);
@@ -112,6 +133,11 @@ export function DaathCaseDiscussion({
           </Button>
         ))}
       </div>
+      {showFastHug && (
+        <div ref={reviewRef}>
+          <AxonFastHugReview patient={patient} />
+        </div>
+      )}
       <div role="log" aria-label="Conversa simulada" className="space-y-3 overflow-y-auto">
         {messages.map(({ question: asked, answer }, i) => (
           <div key={asked + ":" + i} className="min-w-0 space-y-2 text-sm">

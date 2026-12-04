@@ -99,6 +99,7 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
 
   const [pos, setPos] = useState({ x: 24, y: 28 });
   const [open, setOpen] = useState(false);
+  const [fastHugRequest, setFastHugRequest] = useState(0);
   const [atHome, setAtHome] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const [info, setInfo] = useState("");
@@ -509,11 +510,11 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
               </p>
             )}
             {focusedPatient && (
-              <div className="normal-case rounded-xl bg-background p-2 text-left text-foreground">
+              <div className="axon-reading-surface normal-case rounded-xl bg-white p-2 text-left text-slate-900">
                 <p className="mb-2 break-words text-xs font-semibold">
                   Axon · Leito {focusedPatient.bed || "não informado"} · {focusedPatient.name}
                 </p>
-                <DaathCaseDiscussion key={focusedPatient.id} patient={focusedPatient} compact />
+                <DaathCaseDiscussion key={focusedPatient.id} patient={focusedPatient} compact fastHugRequest={fastHugRequest} />
               </div>
             )}
             {loading && (
@@ -709,7 +710,7 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() => void startFasthug()}
+                  onClick={() => setFastHugRequest((value) => value + 1)}
                   className="neto-chip h-auto w-full justify-start rounded-full px-3 py-2 text-left text-[11px] font-semibold text-neto-foreground hover:bg-neto-panel-strong"
                 >
                   <ClipboardCheck className="h-3.5 w-3.5 text-neto-glow" /> FASTHUG MAIDENS
@@ -850,18 +851,18 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
               })()}
 
             {(chat.length > 0 || asking) && (
-              <Conversation className="neto-panel max-h-[40vh] min-h-[96px] overflow-y-auto rounded-[18px]">
+              <Conversation className="axon-reading-surface max-h-[40vh] min-h-[96px] overflow-y-auto rounded-[18px] bg-white text-slate-900">
                 <ConversationContent className="gap-2.5 p-2.5">
                   {chat.map((m, i) => (
                     <Message key={i} from={m.role} className="max-w-full">
                       <MessageContent
                         className={
                           m.role === "user"
-                            ? "rounded-[15px] border border-neto-line bg-neto-panel-strong px-3 py-2 text-[11px] font-semibold text-neto-foreground"
-                            : "px-1 py-1 text-[12px] font-bold leading-relaxed !text-white"
+                            ? "rounded-[15px] border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-slate-900"
+                            : "px-1 py-1 text-[12px] font-semibold leading-relaxed !text-slate-900"
                         }
                       >
-                        <MessageResponse className="!text-white">{m.content}</MessageResponse>
+                        <MessageResponse className="!text-slate-900">{m.content}</MessageResponse>
                       </MessageContent>
                     </Message>
                   ))}
