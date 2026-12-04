@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { AxonPubMed } from "@/components/AxonPubMed";
 import { AxonStudyAnswer } from "@/components/AxonStudyAnswer";
 import { AxonFastHugReview } from "@/components/AxonFastHugReview";
+import { AxonPatientVoice } from "@/components/AxonPatientVoice";
 import type { Patient } from "@/data/patients";
 import type { EngineIntent } from "@/lib/clinicalEngine";
 import { discussCase, discussionActions, type DiscussionReply } from "@/lib/daath/discussion";
@@ -94,6 +95,7 @@ export function DaathCaseDiscussion({
         O motor do AXON reconhece perguntas por tema. Os resultados são hipóteses e rascunhos de
         estudo, não ordens clínicas.
       </p>
+      <AxonPatientVoice key={patient.id} patient={patient} />
       {compact && <AxonPubMed patient={patient} />}
       {analysis ? (
         <article
