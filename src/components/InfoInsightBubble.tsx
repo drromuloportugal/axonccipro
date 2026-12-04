@@ -16,6 +16,7 @@ import {
   Check,
   Maximize2,
   Minimize2,
+  Eraser,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -92,16 +93,49 @@ interface Props {
 
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
-export function InfoInsightBubble({ patients, currentPatientId, onPatientChange }: Props) {
+type PanelLayout = { pos: { x: number; y: number }; expanded: boolean };
+type ClearedPanel = { patientId?: string; layout: PanelLayout };
+
+export function InfoInsightBubble(props: Props) {
+  const [session, setSession] = useState(0);
+  const [cleared, setCleared] = useState<ClearedPanel>();
+
+  useEffect(() => {
+    setCleared((current) => current?.patientId === props.currentPatientId ? current : undefined);
+  }, [props.currentPatientId]);
+
+  return <InfoInsightBubbleSession
+    key={session}
+    {...props}
+    initialLayout={cleared?.layout}
+    analysisCleared={cleared !== undefined && cleared.patientId === props.currentPatientId}
+    onClear={(layout) => {
+      setCleared({ patientId: props.currentPatientId, layout });
+      setSession((n) => n + 1);
+    }}
+    onResume={() => setCleared(undefined)}
+  />;
+}
+
+type SessionProps = Props & {
+  initialLayout?: PanelLayout;
+  analysisCleared: boolean;
+  onClear: (layout: PanelLayout) => void;
+  onResume: () => void;
+};
+
+function InfoInsightBubbleSession({
+  patients, currentPatientId, onPatientChange, initialLayout, analysisCleared, onClear, onResume,
+}: SessionProps) {
   const runAngles = useServerFn(suggestInsightAngles);
   const runFasthug = useServerFn(reviewFasthugMaidens);
   const runRenal = useServerFn(suggestRenalAntimicrobialAdjustment);
 
-  const [pos, setPos] = useState({ x: 24, y: 28 });
-  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState(() => initialLayout?.pos ?? { x: 24, y: 28 });
+  const [open, setOpen] = useState(() => Boolean(initialLayout));
   const [fastHugRequest, setFastHugRequest] = useState(0);
-  const [atHome, setAtHome] = useState(true);
-  const [expanded, setExpanded] = useState(false);
+  const [atHome, setAtHome] = useState(() => !initialLayout);
+  const [expanded, setExpanded] = useState(() => initialLayout?.expanded ?? false);
   const [info, setInfo] = useState("");
   const [patientId, setPatientId] = useState<string | undefined>(currentPatientId);
   const [angles, setAngles] = useState<Angle[]>([]);
@@ -150,7 +184,7 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
       const home = homePosition();
       if (home) setPos(home);
     };
-    placeAtHome();
+    if (!initialLayout) placeAtHome();
     window.addEventListener("resize", placeAtHome);
     return () => window.removeEventListener("resize", placeAtHome);
   }, []);
@@ -230,7 +264,7 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
 
   /** Soltar o NETO sobre um dado abre o raciocínio estruturado daquele ponto. */
   const provoke = async (loadAnalysis = false, point?: { x: number; y: number }) => {
-    if (dragRef.current?.moved) return;
+    if (analysisCleared || dragRef.current?.moved) return;
     const { text, pid } = readPointedInfo(point);
     setPatientId(pid);
     setOpen(true);
@@ -468,6 +502,20 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
               <Button
                 type="button"
                 variant="ghost"
+                size="sm"
+                onPointerDown={(event) => event.stopPropagation()}
+                onPointerUp={(event) => event.stopPropagation()}
+                onClick={() => onClear({ pos, expanded })}
+                disabled={analysisCleared}
+                className="h-8 gap-1 rounded-full px-2 text-[11px] font-semibold text-neto-foreground hover:bg-neto-panel-strong"
+                title="Limpar análises, buscas e conversa deste painel"
+              >
+                <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
+                Limpar tudo
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
                 size="icon"
                 onPointerDown={(e) => e.stopPropagation()}
                 onPointerUp={(e) => e.stopPropagation()}
@@ -504,6 +552,13 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
             onPointerUp={(e) => e.stopPropagation()}
             className={`mt-2 max-h-[min(65dvh,calc(100dvh-140px))] cursor-default touch-pan-y space-y-2.5 overflow-y-auto overscroll-contain ${expanded ? "[zoom:1.12]" : ""}`}
           >
+            {analysisCleared ? (
+              <section aria-label="Painel limpo" className="axon-reading-surface space-y-2 rounded-xl bg-white p-3 text-slate-900">
+                <p role="status" className="text-sm font-semibold">Painel limpo.</p>
+                <p className="text-xs">As análises, buscas e conversas desta sessão foram removidas do painel. O prontuário não foi alterado.</p>
+                {focusedPatient && <Button type="button" size="sm" onClick={onResume}>Analisar novamente</Button>}
+              </section>
+            ) : (<>
             {patient && (
               <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-neto-muted">
                 {patient.bed} · {patient.name}
@@ -908,6 +963,7 @@ export function InfoInsightBubble({ patients, currentPatientId, onPatientChange 
                 </PromptInputFooter>
               </PromptInput>
             )}
+            </>)}
           </div>
         )}
       </div>

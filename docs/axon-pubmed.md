@@ -15,3 +15,7 @@ O botão no quadro flutuante abre os 14 itens do mnemônico original para UTI ad
 ## Voz no balão flutuante
 
 Abra **Conversar por voz** no leito fictício em foco e confirme a simulação. A voz por turnos grava até 30 segundos, usa o serviço de voz Gemini já existente para transcrição e fala, e o motor local para responder, sem chamar o fluxo de registro por voz. A voz contínua usa OpenAI Realtime via WebRTC e exige `AXON_OPENAI_REALTIME_API_KEY` no servidor da Vercel. Opcional: `AXON_REALTIME_USER_IDS` para restringir o piloto e `AXON_OPENAI_REALTIME_MODEL` para selecionar o modelo. Não coloque a chave no cliente ou no GitHub. A sessão contínua envia apenas o áudio e a projeção mostrada no painel, sem nome/identificador e sem ferramentas de escrita. Trocar de leito, fechar ou sair da página encerra o microfone.
+
+## Limpar o quadro
+
+**Limpar tudo** apaga o estado temporário do painel: conversas, análises locais, buscas, rascunhos, seleções de checklist e sessão de voz. O balão permanece aberto e nenhum prontuário é alterado. O resultado não volta automaticamente para o mesmo leito até escolher **Analisar novamente**. A troca de leito inicia uma nova leitura. Dados que já tenham sido enviados a um provedor não são apagados desse provedor por esse botão.
